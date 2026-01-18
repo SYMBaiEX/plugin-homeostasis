@@ -477,7 +477,7 @@ await homeostasis.revive();
 
 ### Game Plugin Integration (Domain Body)
 
-> **Note**: The Domain Body API surface exposed by this plugin is implemented and available. The example below shows one possible way a game plugin can integrate with homeostasis; each game plugin is responsible for implementing its own concrete game-specific integration using this API.
+> **Implemented**: `plugin-hyperscape` already uses this pattern. The Domain Body API is ready — see the example below.
 
 For game plugins like Hyperscape that want to register their character as a domain body:
 
@@ -689,7 +689,7 @@ Agents can inhabit multiple virtual bodies across different contexts (games, pla
 
 ### Physical Robot Bodies
 
-> **Note**: The examples below show how robotics plugins COULD integrate with homeostasis. These are design patterns demonstrating the Domain Body API's flexibility for hardware integration — actual robot plugins would implement these patterns.
+> **Pattern**: The examples below show how robotics plugins would integrate with homeostasis using the Domain Body API. No robot plugins exist yet, but the API is ready.
 
 Domain bodies aren't just for games — they're designed to manage **real physical hardware**. An agent can inhabit one robot, ten robots, or an entire fleet. Each robot registers as a domain body with real sensor data.
 
@@ -1096,7 +1096,7 @@ These are reported by plugins like `plugin-commerce`, `plugin-solana`, etc.
 
 ### Potential Domain Body Integrations
 
-> **Note**: The examples below are **specifications for future integrations**, not existing implementations. They show how various plugins COULD use the Domain Body API to create emotionally-aware agents. Plugin authors can use these as blueprints.
+> **Mixed Status**: Some plugins below (Discord, Babylon, Solana) exist but don't yet register domain bodies. Others are conceptual. The patterns show how they COULD integrate — PRs welcome!
 
 Beyond games and robots, many plugins could register domain bodies to create richer emotional experiences:
 
@@ -1736,7 +1736,7 @@ homeostasis.registerDomainBody({
 
 ### Domain Evaluators → Homeostasis Integration
 
-> **Note**: This section describes a **proposed integration pattern** for domain evaluator plugins (plugin-money, plugin-notoriety, etc.). These plugins currently exist but, as of this specification, do not implement this homeostasis integration. This is a specification for how they SHOULD integrate.
+> **Partial**: `plugin-motivation` reads homeostasis state. `plugin-appraisal` displays it. The evaluator plugins (money, notoriety, power, etc.) exist but don't yet push drive deltas — this shows the pattern for completing that integration.
 
 Several plugins are designed as **domain evaluators** that analyze specific aspects of the agent's situation. These should **report their scores to homeostasis** rather than being bodies themselves:
 
