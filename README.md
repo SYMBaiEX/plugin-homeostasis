@@ -477,7 +477,7 @@ await homeostasis.revive();
 
 ### Game Plugin Integration (Domain Body)
 
-> **Note**: The example below shows how a game plugin COULD integrate with homeostasis. This is a design pattern for plugin authors — the Domain Body API is implemented, but specific game integrations are up to each plugin.
+> **Note**: The Domain Body API surface exposed by this plugin is implemented and available. The example below shows one possible way a game plugin can integrate with homeostasis; each game plugin is responsible for implementing its own concrete game-specific integration using this API.
 
 For game plugins like Hyperscape that want to register their character as a domain body:
 
