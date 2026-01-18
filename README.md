@@ -477,6 +477,8 @@ await homeostasis.revive();
 
 ### Game Plugin Integration (Domain Body)
 
+> **Implemented**: `plugin-hyperscape` already uses this pattern. The Domain Body API is ready — see the example below.
+
 For game plugins like Hyperscape that want to register their character as a domain body:
 
 ```typescript
@@ -686,6 +688,8 @@ Agents can inhabit multiple virtual bodies across different contexts (games, pla
 4. **Progressive Enhancement**: Plugins can register bodies if homeostasis is available, or run standalone
 
 ### Physical Robot Bodies
+
+> **Pattern**: The examples below show how robotics plugins would integrate with homeostasis using the Domain Body API. No robot plugins exist yet, but the API is ready.
 
 Domain bodies aren't just for games — they're designed to manage **real physical hardware**. An agent can inhabit one robot, ten robots, or an entire fleet. Each robot registers as a domain body with real sensor data.
 
@@ -1091,6 +1095,8 @@ These are reported by plugins like `plugin-commerce`, `plugin-solana`, etc.
 **Psychological drives persist across context switches.** If the agent dies in a game (reducing `status`), that emotional impact carries over when they return to the default context. This creates a **consistent autonomous being** with unified emotions.
 
 ### Potential Domain Body Integrations
+
+> **Mixed Status**: Some plugins below (Discord, Babylon, Solana) exist but don't yet register domain bodies. Others are conceptual. The patterns show how they COULD integrate — PRs welcome!
 
 Beyond games and robots, many plugins could register domain bodies to create richer emotional experiences:
 
@@ -1729,6 +1735,8 @@ homeostasis.registerDomainBody({
 - Productivity streaks provide meaning
 
 ### Domain Evaluators → Homeostasis Integration
+
+> **Partial**: `plugin-motivation` reads homeostasis state. `plugin-appraisal` displays it. The evaluator plugins (money, notoriety, power, etc.) exist but don't yet push drive deltas — this shows the pattern for completing that integration.
 
 Several plugins are designed as **domain evaluators** that analyze specific aspects of the agent's situation. These should **report their scores to homeostasis** rather than being bodies themselves:
 
