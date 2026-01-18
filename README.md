@@ -1736,7 +1736,7 @@ homeostasis.registerDomainBody({
 
 ### Domain Evaluators → Homeostasis Integration
 
-> **Note**: This section describes a **proposed integration pattern** for domain evaluator plugins (plugin-money, plugin-notoriety, etc.). These plugins exist but may not yet implement this homeostasis integration. This is a specification for how they SHOULD integrate.
+> **Note**: This section describes a **proposed integration pattern** for domain evaluator plugins (plugin-money, plugin-notoriety, etc.). These plugins currently exist but, as of this specification, do not implement this homeostasis integration. This is a specification for how they SHOULD integrate.
 
 Several plugins are designed as **domain evaluators** that analyze specific aspects of the agent's situation. These should **report their scores to homeostasis** rather than being bodies themselves:
 
