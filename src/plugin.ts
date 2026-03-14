@@ -239,51 +239,7 @@ export const homeostasisPlugin: Plugin = {
    * - Validation
    * - Admin interfaces
    */
-  componentTypes: [
-    {
-      name: 'homeostasis_state',
-      schema: {
-        physiological: {
-          hunger: 'number',
-          fatigue: 'number',
-          hydration: 'number',
-          health: 'number',
-        },
-        drives: {
-          security: 'number',
-          social: 'number',
-          status: 'number',
-          autonomy: 'number',
-          meaning: 'number',
-        },
-        resources: 'object',
-        lifecycle: {
-          status: 'string', // 'alive' | 'crisis' | 'dying' | 'suspended' | 'dead'
-          ticksInCrisis: 'number',
-          suspendedAt: 'number',
-          diedAt: 'number',
-        },
-        lastTickAt: 'number',
-        createdAt: 'number',
-      },
-    },
-    {
-      name: 'homeostasis_legacy',
-      schema: {
-        agentId: 'string',
-        name: 'string',
-        createdAt: 'number',
-        diedAt: 'number',
-        lifespan: 'number',
-        cause: 'string',
-        finalDistress: 'number',
-        finalBracket: 'string',
-        physiological: 'object',
-        psychological: 'object',
-        finalWords: 'string',
-      },
-    },
-  ],
+  componentTypes: [],
 
   /**
    * Default configuration values.

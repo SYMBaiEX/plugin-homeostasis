@@ -68,13 +68,12 @@ export function printBanner(options: BannerOptions): void {
 
     // Features
     lines.push(row(` ${B}${W}Features${R}`));
-    lines.push(row(` ${ANSI.brightGreen}▸${R} Tracks internal drives (energy, focus, social, rest)`));
-    lines.push(row(` ${ANSI.brightGreen}▸${R} Resource management and decay over time`));
-    lines.push(row(` ${ANSI.brightGreen}▸${R} Equilibrium seeking behavior`));
-    lines.push(row(` ${ANSI.brightGreen}▸${R} Integration with motivation plugin`));
+    lines.push(row(` ${ANSI.seaGreen}▸${R} Tracks internal drives (energy, focus, social, rest)`));
+    lines.push(row(` ${ANSI.seaGreen}▸${R} Resource management and decay over time`));
+    lines.push(row(` ${ANSI.seaGreen}▸${R} Equilibrium seeking behavior`));
+    lines.push(row(` ${ANSI.seaGreen}▸${R} Integration with motivation plugin`));
     lines.push(bot);
     lines.push('');
 
     runtime.logger.info(lines.join('\n'));
 }
-

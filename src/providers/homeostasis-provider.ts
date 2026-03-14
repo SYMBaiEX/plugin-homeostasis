@@ -66,7 +66,14 @@
  * ```
  */
 
-import type { IAgentRuntime, Memory, Provider, State } from '@elizaos/core';
+import type {
+  IAgentRuntime,
+  Memory,
+  Provider,
+  ProviderResult,
+  ProviderValue,
+  State,
+} from '@elizaos/core';
 import { addHeader } from '@elizaos/core';
 import type { HomeostasisService } from '../services/homeostasis-service.ts';
 import type { Physiological, Drives, Resources, ResourceConfig, LifecycleState, DistressBracket, DomainPhysiological } from '../types.ts';
@@ -97,7 +104,11 @@ export const homeostasisProvider: Provider = {
   position: 40,
   dynamic: true,
 
-  get: async (runtime: IAgentRuntime, message: Memory, state?: State) => {
+  get: async (
+    runtime: IAgentRuntime,
+    message: Memory,
+    state?: State
+  ): Promise<ProviderResult> => {
     // Get the homeostasis service
     const service = runtime.getService('homeostasis') as HomeostasisService | null;
 
@@ -105,8 +116,8 @@ export const homeostasisProvider: Provider = {
     if (!service) {
       return {
         text: '',
-        data: {},
-        values: {},
+        data: {} as Record<string, ProviderValue>,
+        values: {} as Record<string, ProviderValue>,
       };
     }
 
@@ -219,7 +230,11 @@ export const homeostasisProvider: Provider = {
       values.health = defaultPhysio.health;
     }
 
-    return { text, data, values };
+    return {
+      text,
+      data: data as Record<string, ProviderValue>,
+      values: values as Record<string, ProviderValue>,
+    };
   },
 };
 

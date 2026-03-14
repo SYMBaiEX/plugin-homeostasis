@@ -52,7 +52,13 @@
  * even when the agent isn't actively engaged.
  */
 
-import { Service, type IAgentRuntime, type UUID, EventType } from '@elizaos/core';
+import {
+  Service,
+  type EventPayload,
+  type IAgentRuntime,
+  type UUID,
+  EventType,
+} from '@elizaos/core';
 import type {
   DriveId,
   Drives,
@@ -359,6 +365,21 @@ export class HomeostasisService extends Service {
     this.previousPhysiological = { ...this.state.physiological };
     this.previousDrives = { ...this.state.drives };
     this.previousDistressScore = this.getDistressScore();
+  }
+
+  getState(): HomeostasisState {
+    return structuredClone(this.state);
+  }
+
+  private emitCustomEvent(
+    event: string,
+    payload: Record<string, unknown>
+  ): Promise<void> {
+    return this.runtime.emitEvent(event, {
+      runtime: this.runtime,
+      source: 'homeostasis',
+      ...payload,
+    } as EventPayload);
   }
 
   // ===========================================================================
@@ -1287,7 +1308,7 @@ export class HomeostasisService extends Service {
   private createLegacy(cause: 'distress' | 'shutdown' | 'admin', finalWords?: string): AgentLegacy {
     return {
       agentId: this.runtime.agentId,
-      name: this.runtime.character.name,
+      name: this.runtime.character.name ?? this.runtime.agentId,
       createdAt: this.state.createdAt,
       diedAt: Date.now(),
       lifespan: Date.now() - this.state.createdAt,
@@ -1822,9 +1843,7 @@ export class HomeostasisService extends Service {
   private async emitPhysiologicalUpdatedEvent(deltas: Partial<Physiological>): Promise<void> {
     const metadataArray = this.physiologicalDeltaQueue.map(q => q.metadata).filter(Boolean);
 
-    await this.runtime.emitEvent(HomeostasisEvents.PHYSIOLOGICAL_UPDATED, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(HomeostasisEvents.PHYSIOLOGICAL_UPDATED, {
       agentId: this.runtime.agentId,
       physiological: { ...this.state.physiological },
       previousPhysiological: this.previousPhysiological,
@@ -1842,9 +1861,7 @@ export class HomeostasisService extends Service {
   private async emitDrivesUpdatedEvent(deltas: Partial<Drives>): Promise<void> {
     const metadataArray = this.driveDeltaQueue.map(q => q.metadata).filter(Boolean);
 
-    await this.runtime.emitEvent(HomeostasisEvents.DRIVES_UPDATED, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(HomeostasisEvents.DRIVES_UPDATED, {
       agentId: this.runtime.agentId,
       drives: { ...this.state.drives },
       previousDrives: this.previousDrives,
@@ -1859,9 +1876,7 @@ export class HomeostasisService extends Service {
   private async emitResourcesUpdatedEvent(changedKeys: string[]): Promise<void> {
     const metadataArray = this.resourceDeltaQueue.map(q => q.metadata).filter(Boolean);
 
-    await this.runtime.emitEvent(HomeostasisEvents.RESOURCES_UPDATED, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(HomeostasisEvents.RESOURCES_UPDATED, {
       agentId: this.runtime.agentId,
       resources: { ...this.state.resources },
       changedKeys,
@@ -1921,9 +1936,7 @@ export class HomeostasisService extends Service {
       satisfied: HomeostasisEvents.PHYSIOLOGICAL_SATISFIED,
     }[threshold];
 
-    await this.runtime.emitEvent(eventName, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(eventName, {
       agentId: this.runtime.agentId,
       variable,
       threshold,
@@ -2010,9 +2023,7 @@ export class HomeostasisService extends Service {
       recovered: HomeostasisEvents.DRIVE_RECOVERED,
     }[threshold];
 
-    await this.runtime.emitEvent(eventName, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(eventName, {
       agentId: this.runtime.agentId,
       drive,
       threshold,
@@ -2036,9 +2047,7 @@ export class HomeostasisService extends Service {
    * Emit distress updated event.
    */
   private async emitDistressUpdatedEvent(): Promise<void> {
-    await this.runtime.emitEvent(HomeostasisEvents.DISTRESS_UPDATED, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(HomeostasisEvents.DISTRESS_UPDATED, {
       agentId: this.runtime.agentId,
       distressScore: this.getDistressScore(),
       bracket: this.getDistressBracket(),
@@ -2052,9 +2061,7 @@ export class HomeostasisService extends Service {
    * Emit distress critical event (agent entered crisis).
    */
   private async emitDistressCriticalEvent(): Promise<void> {
-    await this.runtime.emitEvent(HomeostasisEvents.DISTRESS_CRITICAL, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(HomeostasisEvents.DISTRESS_CRITICAL, {
       agentId: this.runtime.agentId,
       distressScore: this.getDistressScore(),
       bracket: this.getDistressBracket(),
@@ -2068,9 +2075,7 @@ export class HomeostasisService extends Service {
    * Emit crisis resolved event (agent recovered from crisis).
    */
   private async emitCrisisResolvedEvent(ticksSpentInCrisis: number): Promise<void> {
-    await this.runtime.emitEvent(HomeostasisEvents.CRISIS_RESOLVED, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(HomeostasisEvents.CRISIS_RESOLVED, {
       agentId: this.runtime.agentId,
       distressScore: this.getDistressScore(),
       bracket: this.getDistressBracket(),
@@ -2082,9 +2087,7 @@ export class HomeostasisService extends Service {
    * Emit death imminent event.
    */
   private async emitDeathImminentEvent(): Promise<void> {
-    await this.runtime.emitEvent(HomeostasisEvents.DEATH_IMMINENT, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(HomeostasisEvents.DEATH_IMMINENT, {
       agentId: this.runtime.agentId,
       distressScore: this.getDistressScore(),
       bracket: this.getDistressBracket(),
@@ -2097,9 +2100,7 @@ export class HomeostasisService extends Service {
    * Emit death event.
    */
   private async emitDeathEvent(legacy: AgentLegacy): Promise<void> {
-    await this.runtime.emitEvent(HomeostasisEvents.DEATH, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(HomeostasisEvents.DEATH, {
       agentId: this.runtime.agentId,
       legacy,
     });
@@ -2109,9 +2110,7 @@ export class HomeostasisService extends Service {
    * Emit suspended event.
    */
   private async emitSuspendedEvent(): Promise<void> {
-    await this.runtime.emitEvent(HomeostasisEvents.SUSPENDED, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(HomeostasisEvents.SUSPENDED, {
       agentId: this.runtime.agentId,
       distressScore: this.getDistressScore(),
       suspendedAt: this.state.lifecycle.suspendedAt,
@@ -2122,9 +2121,7 @@ export class HomeostasisService extends Service {
    * Emit revived event.
    */
   private async emitRevivedEvent(suspendedFor: number): Promise<void> {
-    await this.runtime.emitEvent(HomeostasisEvents.REVIVED, {
-      runtime: this.runtime,
-      source: 'homeostasis',
+    await this.emitCustomEvent(HomeostasisEvents.REVIVED, {
       agentId: this.runtime.agentId,
       suspendedFor,
       physiological: { ...this.state.physiological },

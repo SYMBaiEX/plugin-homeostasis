@@ -60,6 +60,7 @@
  */
 
 import type {
+  ActionResult,
   Evaluator,
   IAgentRuntime,
   Memory,
@@ -265,7 +266,7 @@ export const feedingEvaluator: Evaluator = {
     _options?: { [key: string]: unknown },
     _callback?: HandlerCallback,
     _responses?: Memory[]
-  ): Promise<void> => {
+  ): Promise<ActionResult | undefined> => {
     try {
       const text = message.content?.text || '';
 
@@ -280,7 +281,7 @@ export const feedingEvaluator: Evaluator = {
           { agentId: runtime.agentId, messageId: message.id },
           'Could not parse feeding command from message'
         );
-        return;
+        return undefined;
       }
 
       // ========================================================================
@@ -297,7 +298,7 @@ export const feedingEvaluator: Evaluator = {
           },
           'Agent not in feeding command targets, skipping'
         );
-        return;
+        return undefined;
       }
 
       // ========================================================================
@@ -311,7 +312,7 @@ export const feedingEvaluator: Evaluator = {
           { agentId: runtime.agentId },
           'Homeostasis service not available, cannot process feeding command'
         );
-        return;
+        return undefined;
       }
 
       // ========================================================================
@@ -347,6 +348,10 @@ export const feedingEvaluator: Evaluator = {
         },
         'Processed feeding command - full physiological restoration applied'
       );
+      return {
+        success: true,
+        text: 'Feeding command processed',
+      };
     } catch (error) {
       // WHY CATCH ALL: We don't want a parsing/processing error to crash
       // the evaluator loop. Log and continue processing other messages.
@@ -357,6 +362,11 @@ export const feedingEvaluator: Evaluator = {
         },
         'Error processing feeding command'
       );
+      return {
+        success: false,
+        text: 'Feeding command processing failed',
+        error: error instanceof Error ? error.message : String(error),
+      };
     }
   },
 };
