@@ -1224,6 +1224,64 @@ export class HomeostasisService extends Service {
   }
 
   /**
+   * Synchronize the live state to an externally computed snapshot immediately.
+   *
+   * This is useful for orchestration systems like Halliday that already own a
+   * world model and need motivation/homeostasis consumers to see the mapped
+   * state during the same compose cycle.
+   */
+  async syncExternalState(
+    nextState: {
+      physiological?: Partial<Physiological>;
+      drives?: Partial<Drives>;
+      resources?: Partial<Resources>;
+    },
+    metadata?: DeltaMetadata
+  ): Promise<void> {
+    const clampPhysiological = (value: number) =>
+      Math.max(0, Math.min(100, value));
+    const clampDrive = (value: number) => Math.max(0, Math.min(100, value));
+
+    if (nextState.physiological) {
+      for (const [key, value] of Object.entries(nextState.physiological)) {
+        if (typeof value !== 'number' || Number.isNaN(value)) continue;
+        this.state.physiological[key as PhysiologicalId] =
+          clampPhysiological(value);
+      }
+    }
+
+    if (nextState.drives) {
+      for (const [key, value] of Object.entries(nextState.drives)) {
+        if (typeof value !== 'number' || Number.isNaN(value)) continue;
+        this.state.drives[key as DriveId] = clampDrive(value);
+      }
+    }
+
+    if (nextState.resources) {
+      for (const [key, value] of Object.entries(nextState.resources)) {
+        if (typeof value !== 'number' || Number.isNaN(value)) continue;
+        this.state.resources[key] = value;
+      }
+    }
+
+    this.state.lastTickAt = Date.now();
+    this.previousPhysiological = { ...this.state.physiological };
+    this.previousDrives = { ...this.state.drives };
+    this.previousDistressScore = this.getDistressScore();
+
+    this.runtime.logger.debug(
+      {
+        src: 'plugin:homeostasis',
+        agentId: this.runtime.agentId,
+        metadata,
+      },
+      'External state synchronized'
+    );
+
+    await this.persistState();
+  }
+
+  /**
    * Create legacy record for a dying agent.
    */
   private createLegacy(cause: 'distress' | 'shutdown' | 'admin', finalWords?: string): AgentLegacy {

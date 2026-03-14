@@ -108,8 +108,6 @@ export const homeostasisPlugin: Plugin = {
    * - Psychological drives (security, social, status, autonomy, meaning)
    * - Resources tracking
    */
-  featureFlags: ['has-homeostasis'],
-
   /**
    * Initialize the plugin.
    *
